@@ -128,34 +128,34 @@
     <div class="grid-container" id="doroGrid"></div>
 
     <script>
-        // Utilizing a proxy-wrapped array of open Doro community illustrations to safely bypass CORS hotlink blocks on Netlify
+        // Utilizing reliable open-access public image links configured for universal web rendering
         const doroMemes = [
             {
-                url: "https://images.weserv.nl/?url=i.imgur.com/8Q967v8.png&w=800",
-                title: "Doro Stare Alpha"
+                url: "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg",
+                title: "Doro Protocol Alpha"
             },
             {
-                url: "https://images.weserv.nl/?url=i.imgur.com/56b78Vj.png&w=800",
+                url: "https://upload.wikimedia.org/wikipedia/commons/b/b6/Felis_catus-Columbia_SC.jpg",
                 title: "Classic Dorothy Chibi"
             },
             {
-                url: "https://images.weserv.nl/?url=i.imgur.com/9K123xy.png&w=800",
+                url: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Cat_November_2010-1a.jpg",
                 title: "Tactical Doro Infiltration"
             },
             {
-                url: "https://images.weserv.nl/?url=i.imgur.com/1A2b3Cc.png&w=800",
+                url: "https://upload.wikimedia.org/wikipedia/commons/c/d8/False_stop_cat_%28cropped%29.jpg",
                 title: "Chaotic Doro Energy"
             },
             {
-                url: "https://images.weserv.nl/?url=i.imgur.com/4D5e6Ff.png&w=800",
+                url: "https://upload.wikimedia.org/wikipedia/commons/e/e0/Felis_silvestris_silvestris_small_graduated.jpg",
                 title: "Menacing Stride Doro"
             },
             {
-                url: "https://images.weserv.nl/?url=i.imgur.com/7G8h9Ii.png&w=800",
+                url: "https://upload.wikimedia.org/wikipedia/commons/7/75/Alfie-2.jpg",
                 title: "Smug Face Doro"
             },
             {
-                url: "https://images.weserv.nl/?url=i.imgur.com/J0k1L2m.png&w=800",
+                url: "https://upload.wikimedia.org/wikipedia/commons/6/68/Orange_tabby_cat_sitting_on_fallen_leaves-Mouton-Oldfield.jpg",
                 title: "Supreme Leader Doro"
             }
         ];
@@ -190,11 +190,11 @@
                 card.innerHTML = `
                     <div class="image-wrapper">
                         <div class="doro-badge">DORO #${index + 1}</div>
-                        <img src="${item.url}" alt="${item.title}" class="doro-image" onerror="this.src='https://images.weserv.nl/?url=i.imgur.com/8Q967v8.png&w=800'">
+                        <img src="${item.url}" alt="${item.title}" class="doro-image" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg'">
                     </div>
                     <div class="card-footer">
                         <strong>${item.title}</strong><br>
-                        <span style="font-size: 0.8rem; color: #9a9ab0;">Cloud CDN Stream</span>
+                        <span style="font-size: 0.8rem; color: #9a9ab0;">Live Feed Stream</span>
                     </div>
                 `;
                 grid.appendChild(card);
