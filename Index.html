@@ -1,234 +1,516 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Doro Feed (GMT+8)</title>
-    <style>
-        :root {
-            --bg-color: #0d0d11;
-            --card-bg: #16161f;
-            --accent-pink: #ff69b4;
-            --text-color: #f0f0f5;
-        }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ID2 Unit Value Editor</title>
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --panel: #1a1d24;
+      --panel-2: #222630;
+      --border: #ffffff18;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
+    * { box-sizing: border-box; }
 
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 6px;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        h1 {
-            color: var(--accent-pink);
-            margin: 0 0 10px 0;
-            font-size: 2.2rem;
-            text-shadow: 0 0 12px rgba(255, 105, 180, 0.5);
-        }
+    .bar, .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 6px;
+    }
 
-        .status-bar {
-            background: var(--card-bg);
-            padding: 10px 20px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            border: 1px solid rgba(255, 105, 180, 0.3);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
-        }
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
 
-        #countdown {
-            color: var(--accent-pink);
-            font-weight: bold;
-        }
+    .between { justify-content: space-between; }
 
-        .grid-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 20px;
-            width: 100%;
-            max-width: 1200px;
-        }
+    button, input, select {
+      background: #0d0f13;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      outline: none;
+    }
 
-        .doro-card {
-            background: var(--card-bg);
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
-            border: 1px solid #28283d;
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.3s ease;
-        }
+    button { cursor: pointer; white-space: nowrap; }
+    button:active { transform: scale(0.98); }
 
-        .doro-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--accent-pink);
-        }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
-        .image-wrapper {
-            width: 100%;
-            height: 260px;
-            background: #000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
+    button.success {
+      background: #15803d;
+      border-color: #22c55e55;
+      color: #fff;
+    }
 
-        .doro-image {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            background: #09090c;
-        }
+    button.danger {
+      background: #7f1d1d;
+      border-color: #ef444455;
+      color: #fecaca;
+    }
 
-        .doro-badge {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            background: var(--accent-pink);
-            color: #fff;
-            padding: 4px 10px;
-            font-size: 0.75rem;
-            font-weight: bold;
-            border-radius: 6px;
-            letter-spacing: 0.5px;
-            z-index: 2;
-        }
+    input[type="text"], select {
+      width: 100%;
+      font-weight: 700;
+    }
 
-        .card-footer {
-            padding: 14px;
-            text-align: center;
-            font-size: 0.9rem;
-            color: #d0d0dc;
-            background: rgba(0,0,0,0.25);
-            border-top: 1px solid #222230;
-        }
-    </style>
+    input:focus, select:focus {
+      border-color: #60a5fa;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .field label {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      letter-spacing: 0.04em;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .item-row:hover { background: var(--panel-2); }
+
+    .item-row.edited {
+      border-left: 3px solid var(--green);
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #14532d;
+      color: #86efac;
+      margin-left: 6px;
+    }
+
+    .cat-tag {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #ffffff12;
+      color: #d1d5db;
+      margin-left: 5px;
+      text-transform: uppercase;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Preview Colors */
+    .gold, .g { color: #F9F295; }
+    .green { color: #32cd32; }
+    .blue { color: #3b82f6; }
+    .red { color: #ef4444; }
+    .orange { color: #f97316; }
+    .magenta { color: #d946ef; }
+    .pink { color: #ec4899; }
+    .purple { color: #a855f7; }
+
+    .ascended {
+      background-image: linear-gradient(90deg, #ef4444, #f97316, #facc15);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+
+    .shiny {
+      background-image: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+
+    .stable, .st { color: #9ca3af; }
+    .unknown { color: #60a5fa; }
+    .slowly-rising { color: #22c55e; }
+    .fluct { color: #c084fc; }
+    .rising { color: #adff2f; }
+    .dropping { color: #ef4444; }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      border: 1px solid #374151;
+      color: #f9fafb;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
 
-    <header>
-        <h1>Nikke Doro Live Feed</h1>
-        <div class="status-bar">
-            Next Rotation (12:01 AM GMT+8) in: <span id="countdown">Calculating...</span>
-        </div>
-    </header>
+  <!-- Top Header & Actions -->
+  <div class="bar row between">
+    <div>
+      <strong>🛡️ ID2 Unit Value Editor</strong>
+      <div class="sub" id="statusText">Loading ID2-values/unit-value.json...</div>
+    </div>
+    <div class="row">
+      <button type="button" onclick="copyChangelog()">📋 Copy Changes</button>
+      <button type="button" class="primary" onclick="openNewForm()">+ Add Unit</button>
+    </div>
+  </div>
 
-    <div class="grid-container" id="doroGrid"></div>
+  <!-- Editor Form Card -->
+  <div id="editorCard" class="card hidden">
+    <div class="row between" style="margin-bottom:6px;">
+      <strong id="formTitle">Edit Unit</strong>
+      <button type="button" onclick="closeForm()">✕ Close</button>
+    </div>
 
-    <script>
-        // Direct public links pointing to authentic Doro expressions
-        const doroMemes = [
-            {
-                url: "https://i.imgur.com/8Q967v8.png",
-                title: "Doro Stare Alpha"
-            },
-            {
-                url: "https://i.imgur.com/56b78Vj.png",
-                title: "Classic Dorothy Chibi"
-            },
-            {
-                url: "https://i.imgur.com/9K123xy.png",
-                title: "Tactical Doro Infiltration"
-            },
-            {
-                url: "https://i.imgur.com/1A2b3Cc.png",
-                title: "Chaotic Doro Energy"
-            },
-            {
-                url: "https://i.imgur.com/4D5e6Ff.png",
-                title: "Menacing Stride Doro"
-            },
-            {
-                url: "https://i.imgur.com/7G8h9Ii.png",
-                title: "Smug Face Doro"
-            },
-            {
-                url: "https://i.imgur.com/J0k1L2m.png",
-                title: "Supreme Leader Doro"
-            }
-        ];
+    <div class="grid-2">
+      <div class="field">
+        <label>Unit Name</label>
+        <input type="text" id="fName" placeholder="e.g. Nulla">
+      </div>
+      <div class="field">
+        <label>Value</label>
+        <input type="text" id="fVal" placeholder="e.g. 180">
+      </div>
+    </div>
 
-        function getDailyDoros() {
-            const nowGMT8 = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Singapore" }));
-            const dateString = `${nowGMT8.getFullYear()}-${nowGMT8.getMonth()}-${nowGMT8.getDate()}`;
-            
-            let seed = 0;
-            for (let i = 0; i < dateString.length; i++) {
-                seed += dateString.charCodeAt(i);
-            }
+    <div class="grid-2">
+      <div class="field">
+        <label>Demand</label>
+        <select id="fDm">
+          <option value="🟥">🟥 High</option>
+          <option value="🟨">🟨 Med</option>
+          <option value="🟩">🟩 Good</option>
+          <option value="🟦">🟦 Low</option>
+          <option value="⬜️">⬜️ Unk</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Trend</label>
+        <select id="fTr">
+          <option value="STABLE|stable">STABLE</option>
+          <option value="RISING|rising">RISING</option>
+          <option value="SLOWLY RISING|slowly-rising">SLOWLY RISING</option>
+          <option value="FLUCTUATING|fluct">FLUCTUATING</option>
+          <option value="DROPPING|dropping">DROPPING</option>
+          <option value="UNKNOWN|unknown">UNKNOWN</option>
+        </select>
+      </div>
+    </div>
 
-            let shuffled = [...doroMemes];
-            for (let i = shuffled.length - 1; i > 0; i--) {
-                const j = (seed + i) % shuffled.length;
-                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-            }
+    <div class="grid-2">
+      <div class="field">
+        <label>Category (cat)</label>
+        <select id="fCat" onchange="syncCatStyle()">
+          <option value="n">Normal (n)</option>
+          <option value="shiny">Shiny (shiny)</option>
+          <option value="ascended">Ascended (ascended)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Name Style (nameCls)</label>
+        <select id="fNameCls">
+          <option value="green">Green</option>
+          <option value="blue">Blue</option>
+          <option value="red">Red</option>
+          <option value="gold">Gold</option>
+          <option value="orange">Orange</option>
+          <option value="purple">Purple</option>
+          <option value="pink">Pink</option>
+          <option value="shiny">Shiny Gradient</option>
+          <option value="ascended">Ascended Gradient</option>
+          <option value="">Default (White)</option>
+        </select>
+      </div>
+    </div>
 
-            return shuffled.slice(0, 5);
+    <div class="row between" style="margin-top:10px;">
+      <button type="button" id="deleteBtn" class="danger" onclick="deleteEntry()">🗑️ Delete</button>
+      <button type="button" class="success" onclick="saveEntry()">✅ Apply Change</button>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="bar">
+    <input type="text" id="searchInput" placeholder="Search unit name to edit..." oninput="renderList()">
+  </div>
+
+  <!-- Unit List -->
+  <div id="listContainer"></div>
+
+  <div id="toast" class="toast">Copied!</div>
+
+  <script>
+    const DATA_URL = 'https://raw.githubusercontent.com/Watahmo/ID2-values/main/unit-value.json';
+
+    let entries = [];
+    let originalSnapshot = [];
+    let editingIndex = -1;
+    let changeLogs = [];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function normalizeDemand(dm) {
+      const clean = String(dm ?? '').replace(/\uFE0F/g, '');
+      if (clean === '🟥') return '🟥';
+      if (clean === '🟨') return '🟨';
+      if (clean === '🟩') return '🟩';
+      if (clean === '🟦') return '🟦';
+      return '⬜️';
+    }
+
+    function formatCatLabel(cat) {
+      if (cat === 'shiny') return ' (s)';
+      if (cat === 'ascended') return ' (ascended)';
+      return '';
+    }
+
+    function updateStatus() {
+      const editCount = changeLogs.length;
+      document.getElementById('statusText').textContent =
+        `${entries.length} units • ${editCount} edit${editCount === 1 ? '' : 's'} made`;
+    }
+
+    async function loadUnits() {
+      try {
+        const res = await fetch(DATA_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Failed to load JSON');
+        const data = await res.json();
+        entries = Array.isArray(data) ? data : [];
+        originalSnapshot = JSON.parse(JSON.stringify(entries));
+        updateStatus();
+        renderList();
+      } catch (err) {
+        document.getElementById('statusText').textContent = 'Failed to load ID2-values/unit-value.json';
+      }
+    }
+
+    function renderList() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const container = document.getElementById('listContainer');
+
+      const rows = entries
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => !q || String(item.name ?? '').toLowerCase().includes(q));
+
+      if (!rows.length) {
+        container.innerHTML = `<div class="bar sub">No matching units found.</div>`;
+        return;
+      }
+
+      container.innerHTML = rows.map(({ item, idx }) => {
+        const isEdited = JSON.stringify(item) !== JSON.stringify(originalSnapshot[idx]);
+        const catBadge = item.cat && item.cat !== 'n'
+          ? `<span class="cat-tag">${escapeHtml(item.cat)}</span>`
+          : '';
+        return `
+          <div class="item-row ${isEdited ? 'edited' : ''}" onclick="openEditForm(${idx})">
+            <div>
+              <span class="${escapeHtml(item.nameCls ?? '')}">${escapeHtml(item.name ?? 'Unnamed')}</span>
+              ${catBadge}
+              ${isEdited ? '<span class="badge">Edited</span>' : ''}
+              <div class="sub">Value: ${escapeHtml(item.val ?? '-')}</div>
+            </div>
+            <div style="font-size:15px;">${escapeHtml(item.dm ?? '⬜️')}</div>
+            <div class="${escapeHtml(item.trCls ?? '')}" style="font-size:11px;">${escapeHtml(item.tr ?? '')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncCatStyle() {
+      const cat = document.getElementById('fCat').value;
+      const nameCls = document.getElementById('fNameCls');
+      if (cat === 'shiny') nameCls.value = 'shiny';
+      else if (cat === 'ascended') nameCls.value = 'ascended';
+      else if (nameCls.value === 'shiny' || nameCls.value === 'ascended') nameCls.value = 'green';
+    }
+
+    function matchTrendOption(tr, trCls) {
+      const select = document.getElementById('fTr');
+      const upperTr = String(tr ?? '').toUpperCase();
+      const normCls = trCls === 'st' ? 'stable' : trCls;
+      for (const opt of select.options) {
+        const [optLabel, optCls] = opt.value.split('|');
+        if (optCls === normCls || optLabel === upperTr) {
+          select.value = opt.value;
+          return;
         }
+      }
+      select.selectedIndex = 0;
+    }
 
-        function renderDoros() {
-            const grid = document.getElementById('doroGrid');
-            grid.innerHTML = '';
-            
-            const selectedDoros = getDailyDoros();
-            
-            selectedDoros.forEach((item, index) => {
-                const card = document.createElement('div');
-                card.className = 'doro-card';
-                card.innerHTML = `
-                    <div class="image-wrapper">
-                        <div class="doro-badge">DORO #${index + 1}</div>
-                        <img src="${item.url}" alt="${item.title}" class="doro-image">
-                    </div>
-                    <div class="card-footer">
-                        <strong>${item.title}</strong><br>
-                        <span style="font-size: 0.8rem; color: #9a9ab0;">Doro Archive Feed</span>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-        }
+    function openEditForm(idx) {
+      editingIndex = idx;
+      const item = entries[idx];
+      document.getElementById('formTitle').textContent = `Editing: ${item.name}`;
+      document.getElementById('fName').value = item.name ?? '';
+      document.getElementById('fVal').value = item.val ?? '';
+      document.getElementById('fDm').value = normalizeDemand(item.dm);
+      matchTrendOption(item.tr, item.trCls);
+      document.getElementById('fCat').value = ['n', 'shiny', 'ascended'].includes(item.cat) ? item.cat : 'n';
+      document.getElementById('fNameCls').value = item.nameCls ?? '';
+      document.getElementById('deleteBtn').classList.remove('hidden');
+      document.getElementById('editorCard').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-        function updateCountdown() {
-            const now = new Date();
-            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
-            const gmt8Time = new Date(utc + (3600000 * 8));
+    function openNewForm() {
+      editingIndex = -1;
+      document.getElementById('formTitle').textContent = 'Add New Unit';
+      document.getElementById('fName').value = '';
+      document.getElementById('fVal').value = '';
+      document.getElementById('fDm').value = '🟨';
+      document.getElementById('fTr').value = 'STABLE|stable';
+      document.getElementById('fCat').value = 'n';
+      document.getElementById('fNameCls').value = 'green';
+      document.getElementById('deleteBtn').classList.add('hidden');
+      document.getElementById('editorCard').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-            const target = new Date(gmt8Time);
-            target.setHours(0, 1, 0, 0);
+    function closeForm() {
+      document.getElementById('editorCard').classList.add('hidden');
+    }
 
-            if (gmt8Time >= target) {
-                target.setDate(target.getDate() + 1);
-            }
+    function saveEntry() {
+      const name = document.getElementById('fName').value.trim();
+      const val = document.getElementById('fVal').value.trim();
+      if (!name || !val) {
+        showToast('Enter both Name and Value');
+        return;
+      }
 
-            const diff = target - gmt8Time;
+      const dm = document.getElementById('fDm').value;
+      const [tr, trCls] = document.getElementById('fTr').value.split('|');
+      const cat = document.getElementById('fCat').value;
+      const nameCls = document.getElementById('fNameCls').value;
+      const updatedObj = { name, val, dm, tr, trCls, nameCls, cat };
+      const tag = formatCatLabel(cat);
 
-            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      if (editingIndex >= 0) {
+        const prev = entries[editingIndex];
+        entries[editingIndex] = updatedObj;
+        changeLogs.push(`• ${name}${tag}: ${prev.val} → ${val} (${dm} ${tr})`);
+      } else {
+        entries.unshift(updatedObj);
+        originalSnapshot.unshift(null);
+        changeLogs.push(`• [NEW] ${name}${tag}: ${val} (${dm} ${tr})`);
+      }
 
-            document.getElementById('countdown').textContent = 
-                `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+      closeForm();
+      updateStatus();
+      renderList();
+      showToast('Updated in list');
+    }
 
-            if (hours === 0 && minutes === 0 && seconds <= 1) {
-                renderDoros();
-            }
-        }
+    function deleteEntry() {
+      if (editingIndex < 0) return;
+      const removed = entries.splice(editingIndex, 1)[0];
+      originalSnapshot.splice(editingIndex, 1);
+      const tag = formatCatLabel(removed.cat);
+      changeLogs.push(`• [REMOVED] ${removed.name}${tag}`);
+      closeForm();
+      updateStatus();
+      renderList();
+      showToast(`Removed ${removed.name}`);
+    }
 
-        renderDoros();
-        setInterval(updateCountdown, 1000);
-    </script>
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(label);
+      }
+    }
+
+    function copyChangelog() {
+      if (!changeLogs.length) {
+        showToast('No changes made yet');
+        return;
+      }
+      copyText(changeLogs.join('\n'), 'Copied change log!');
+    }
+
+    window.addEventListener('DOMContentLoaded', loadUnits);
+  </script>
 </body>
 </html>
