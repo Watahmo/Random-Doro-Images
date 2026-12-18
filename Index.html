@@ -132,16 +132,6 @@
       margin-left: 6px;
     }
 
-    .cat-tag {
-      font-size: 10px;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: #ffffff12;
-      color: #d1d5db;
-      margin-left: 5px;
-      text-transform: uppercase;
-    }
-
     .sub {
       color: var(--muted);
       font-size: 11px;
@@ -206,14 +196,8 @@
 
   <!-- Top Header & Actions -->
   <div class="bar row between">
-    <div>
-      <strong>🛡️ ID2 Unit Value Editor</strong>
-      <div class="sub" id="statusText">Loading ID2-values/unit-value.json...</div>
-    </div>
-    <div class="row">
-      <button type="button" onclick="copyChangelog()">📋 Copy Changes</button>
-      <button type="button" class="primary" onclick="openNewForm()">+ Add Unit</button>
-    </div>
+    <button type="button" onclick="copyChangelog()">📋 Copy Changes</button>
+    <button type="button" class="primary" onclick="openNewForm()">+ Add Unit</button>
   </div>
 
   <!-- Editor Form Card -->
@@ -225,7 +209,7 @@
 
     <div class="grid-2">
       <div class="field">
-        <label>Unit Name</label>
+        <label>Name</label>
         <input type="text" id="fName" placeholder="e.g. Nulla">
       </div>
       <div class="field">
@@ -260,15 +244,15 @@
 
     <div class="grid-2">
       <div class="field">
-        <label>Category (cat)</label>
+        <label>Unit Type</label>
         <select id="fCat" onchange="syncCatStyle()">
-          <option value="n">Normal (n)</option>
-          <option value="shiny">Shiny (shiny)</option>
-          <option value="ascended">Ascended (ascended)</option>
+          <option value="n">Normal</option>
+          <option value="shiny">Shiny</option>
+          <option value="ascended">Ascended</option>
         </select>
       </div>
       <div class="field">
-        <label>Name Style (nameCls)</label>
+        <label>Unit Rarity</label>
         <select id="fNameCls">
           <option value="green">Green</option>
           <option value="blue">Blue</option>
@@ -285,8 +269,8 @@
     </div>
 
     <div class="row between" style="margin-top:10px;">
-      <button type="button" id="deleteBtn" class="danger" onclick="deleteEntry()">🗑️ Delete</button>
-      <button type="button" class="success" onclick="saveEntry()">✅ Apply Change</button>
+      <button type="button" id="deleteBtn" class="danger" onclick="deleteEntry()">Delete</button>
+      <button type="button" class="success" onclick="saveEntry()">Apply Change</button>
     </div>
   </div>
 
@@ -336,12 +320,6 @@
       return '';
     }
 
-    function updateStatus() {
-      const editCount = changeLogs.length;
-      document.getElementById('statusText').textContent =
-        `${entries.length} units • ${editCount} edit${editCount === 1 ? '' : 's'} made`;
-    }
-
     async function loadUnits() {
       try {
         const res = await fetch(DATA_URL, { cache: 'no-store' });
@@ -349,10 +327,10 @@
         const data = await res.json();
         entries = Array.isArray(data) ? data : [];
         originalSnapshot = JSON.parse(JSON.stringify(entries));
-        updateStatus();
         renderList();
       } catch (err) {
-        document.getElementById('statusText').textContent = 'Failed to load ID2-values/unit-value.json';
+        document.getElementById('listContainer').innerHTML =
+          `<div class="bar sub">Failed to load ID2-values/unit-value.json</div>`;
       }
     }
 
@@ -371,14 +349,10 @@
 
       container.innerHTML = rows.map(({ item, idx }) => {
         const isEdited = JSON.stringify(item) !== JSON.stringify(originalSnapshot[idx]);
-        const catBadge = item.cat && item.cat !== 'n'
-          ? `<span class="cat-tag">${escapeHtml(item.cat)}</span>`
-          : '';
         return `
           <div class="item-row ${isEdited ? 'edited' : ''}" onclick="openEditForm(${idx})">
             <div>
               <span class="${escapeHtml(item.nameCls ?? '')}">${escapeHtml(item.name ?? 'Unnamed')}</span>
-              ${catBadge}
               ${isEdited ? '<span class="badge">Edited</span>' : ''}
               <div class="sub">Value: ${escapeHtml(item.val ?? '-')}</div>
             </div>
@@ -414,7 +388,7 @@
     function openEditForm(idx) {
       editingIndex = idx;
       const item = entries[idx];
-      document.getElementById('formTitle').textContent = `Editing: ${item.name}`;
+      document.getElementById('formTitle').textContent = item.name ?? 'Edit Unit';
       document.getElementById('fName').value = item.name ?? '';
       document.getElementById('fVal').value = item.val ?? '';
       document.getElementById('fDm').value = normalizeDemand(item.dm);
@@ -470,7 +444,6 @@
       }
 
       closeForm();
-      updateStatus();
       renderList();
       showToast('Updated in list');
     }
@@ -482,7 +455,6 @@
       const tag = formatCatLabel(removed.cat);
       changeLogs.push(`• [REMOVED] ${removed.name}${tag}`);
       closeForm();
-      updateStatus();
       renderList();
       showToast(`Removed ${removed.name}`);
     }
